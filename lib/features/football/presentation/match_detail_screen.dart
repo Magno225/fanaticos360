@@ -6,6 +6,7 @@ import '../domain/football_match.dart';
 import '../domain/match_status.dart';
 import 'providers/statistics_providers.dart';
 import 'widgets/match_card.dart';
+import 'widgets/match_events_tab.dart';
 import 'widgets/statistic_row.dart';
 
 class MatchDetailScreen extends ConsumerWidget {
@@ -54,7 +55,7 @@ class MatchDetailScreen extends ConsumerWidget {
                 child: TabBarView(
                   children: [
                     _buildStatistics(ref),
-                    const Center(child: Text('Eventos próximamente')),
+                    MatchEventsTab(match: match),
                     const Center(child: Text('Alineaciones próximamente')),
                   ],
                 ),

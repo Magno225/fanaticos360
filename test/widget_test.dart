@@ -36,7 +36,7 @@ void main() {
     await tester.tap(find.text('Eventos'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Eventos próximamente'), findsOneWidget);
+    expect(find.text('Sustitución'), findsOneWidget);
 
     await tester.tap(find.text('Alineaciones'));
     await tester.pumpAndSettle();
