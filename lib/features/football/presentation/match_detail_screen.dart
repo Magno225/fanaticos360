@@ -7,6 +7,7 @@ import '../domain/match_status.dart';
 import 'providers/statistics_providers.dart';
 import 'widgets/match_card.dart';
 import 'widgets/match_events_tab.dart';
+import 'widgets/match_lineups_tab.dart';
 import 'widgets/statistic_row.dart';
 
 class MatchDetailScreen extends ConsumerWidget {
@@ -56,7 +57,7 @@ class MatchDetailScreen extends ConsumerWidget {
                   children: [
                     _buildStatistics(ref),
                     MatchEventsTab(match: match),
-                    const Center(child: Text('Alineaciones próximamente')),
+                    MatchLineupsTab(match: match),
                   ],
                 ),
               ),

@@ -4,6 +4,8 @@ import 'package:fanaticos360/main.dart';
 import 'package:fanaticos360/features/football/presentation/widgets/match_card.dart';
 import 'package:fanaticos360/features/football/presentation/widgets/statistic_row.dart';
 
+import 'package:fanaticos360/features/football/presentation/widgets/football_pitch.dart';
+
 void main() {
   testWidgets('Football matches, filters and details work', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: Fanaticos360App()));
@@ -41,7 +43,7 @@ void main() {
     await tester.tap(find.text('Alineaciones'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Alineaciones próximamente'), findsOneWidget);
+    expect(find.byType(FootballPitch), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
