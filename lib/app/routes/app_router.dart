@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/home/home_screen.dart';
 import '../../features/football/data/competition_catalog.dart';
+import '../../features/football/domain/football_match.dart';
 import '../../features/football/presentation/competition_screen.dart';
+import '../../features/football/presentation/match_detail_screen.dart';
 
 class AppRouter {
   AppRouter._();
@@ -21,6 +23,7 @@ class AppRouter {
         name: 'competition',
         builder: (context, state) {
           final id = state.pathParameters['id'] ?? '';
+
           final competition = CompetitionCatalog.findById(id);
 
           if (competition == null) {
@@ -31,6 +34,23 @@ class AppRouter {
           }
 
           return CompetitionScreen(competition: competition);
+        },
+      ),
+      GoRoute(
+        path: '/match/:id',
+        name: 'match-detail',
+        builder: (context, state) {
+          final match = state.extra;
+
+          if (match is! FootballMatch ||
+              match.id != state.pathParameters['id']) {
+            return Scaffold(
+              appBar: AppBar(title: const Text('Error')),
+              body: const Center(child: Text('Partido no disponible')),
+            );
+          }
+
+          return MatchDetailScreen(match: match);
         },
       ),
     ],

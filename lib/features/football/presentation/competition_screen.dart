@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/competition.dart';
@@ -82,7 +83,15 @@ class _CompetitionScreenState extends ConsumerState<CompetitionScreen> {
                     padding: const EdgeInsets.all(16),
                     itemCount: filtered.length,
                     itemBuilder: (context, index) {
-                      return MatchCard(match: filtered[index]);
+                      final match = filtered[index];
+
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () {
+                          context.push('/match/${match.id}', extra: match);
+                        },
+                        child: MatchCard(match: match),
+                      );
                     },
                   );
                 },

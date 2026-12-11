@@ -2,9 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fanaticos360/main.dart';
 import 'package:fanaticos360/features/football/presentation/widgets/match_card.dart';
+import 'package:fanaticos360/features/football/presentation/widgets/statistic_row.dart';
 
 void main() {
-  testWidgets('Football matches and filters work', (tester) async {
+  testWidgets('Football matches, filters and details work', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: Fanaticos360App()));
 
     await tester.pumpAndSettle();
@@ -23,6 +24,28 @@ void main() {
     expect(find.byType(MatchCard), findsOneWidget);
     expect(find.text('Liverpool'), findsOneWidget);
 
+    await tester.tap(find.text('Liverpool'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Detalle del partido'), findsOneWidget);
+
+    expect(find.text('Posesión'), findsOneWidget);
+
+    expect(find.byType(StatisticRow), findsWidgets);
+
+    await tester.tap(find.text('Eventos'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Eventos próximamente'), findsOneWidget);
+
+    await tester.tap(find.text('Alineaciones'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Alineaciones próximamente'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Finalizados'));
     await tester.pumpAndSettle();
 
@@ -34,6 +57,16 @@ void main() {
 
     expect(find.byType(MatchCard), findsOneWidget);
     expect(find.text('Manchester United'), findsOneWidget);
+
+    await tester.tap(find.text('Manchester United'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('El partido aún no ha comenzado.'), findsOneWidget);
+
+    expect(find.byType(StatisticRow), findsNothing);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Todos'));
     await tester.pumpAndSettle();
