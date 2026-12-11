@@ -1,0 +1,17 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/mock_match_repository.dart';
+import '../../domain/football_match.dart';
+import '../../domain/match_repository.dart';
+
+final matchRepositoryProvider = Provider<MatchRepository>(
+  (ref) => MockMatchRepository(),
+);
+
+final matchesProvider = FutureProvider.family<List<FootballMatch>, String>((
+  ref,
+  competitionId,
+) {
+  final repository = ref.watch(matchRepositoryProvider);
+  return repository.getMatches(competitionId);
+});
