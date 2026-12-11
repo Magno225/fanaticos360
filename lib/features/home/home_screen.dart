@@ -1,24 +1,59 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../football/data/competition_catalog.dart';
+import '../../shared/widgets/competition_card.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final competitions = CompetitionCatalog.competitions;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Fanáticos 360')),
-      body: const Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
           children: [
-            Icon(Icons.sports_soccer, size: 90, color: Color(0xFF22C55E)),
-            SizedBox(height: 20),
-            Text(
-              'Fanáticos 360',
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1C2921),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Saldo virtual inicial'),
+                  SizedBox(height: 8),
+                  Text(
+                    '1.000.000',
+                    style: TextStyle(
+                      color: Color(0xFF22C55E),
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text('Créditos virtuales - Demostración'),
+                ],
+              ),
             ),
-            SizedBox(height: 8),
-            Text('Tu mundo deportivo en un solo lugar'),
+            const SizedBox(height: 24),
+            const Text(
+              'Competiciones',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            ...competitions.map(
+              (competition) => CompetitionCard(
+                competition: competition,
+                onTap: () {
+                  context.push('/football/${competition.id}');
+                },
+              ),
+            ),
           ],
         ),
       ),
