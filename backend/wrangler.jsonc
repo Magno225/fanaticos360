@@ -3,5 +3,19 @@
   "name": "fanaticos360-backend",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-11",
-  "workers_dev": true
+  "workers_dev": true,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "QUOTA_COUNTER",
+        "class_name": "QuotaCounter"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["QuotaCounter"]
+    }
+  ]
 }
