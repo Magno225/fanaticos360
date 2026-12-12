@@ -1,3 +1,5 @@
+import '../../profile/presentation/profile_screen.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,6 +28,17 @@ class PredictionsScreen extends ConsumerWidget {
           },
         ),
         title: const Text('Mis predicciones'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.person),
+            tooltip: 'Mi perfil',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
+              );
+            },
+          ),
+        ],
       ),
       body: wallet.when(
         loading: () => const Center(child: CircularProgressIndicator()),

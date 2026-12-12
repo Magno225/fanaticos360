@@ -25,6 +25,16 @@ class Prediction {
       throw ArgumentError('Invalid potential return');
     }
   }
+  Prediction withStatus(PredictionStatus newStatus) {
+    return Prediction(
+      id: id,
+      selections: selections,
+      stake: stake,
+      createdAt: createdAt,
+      status: newStatus,
+    );
+  }
+
   bool get isCombined => selections.length > 1;
   double get totalOdds =>
       selections.fold(1.0, (total, selection) => total * selection.odds);

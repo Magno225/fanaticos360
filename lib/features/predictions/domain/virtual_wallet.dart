@@ -24,6 +24,29 @@ class VirtualWallet {
     );
   }
 
+  VirtualWallet settle(String predictionId, PredictionStatus result) {
+    if (result == PredictionStatus.pending) {
+      throw ArgumentError('Resultado no valido');
+    }
+    final index = history.indexWhere((p) => p.id == predictionId);
+    if (index == -1) {
+      throw StateError('Prediccion no encontrada');
+    }
+    final prediction = history[index];
+    if (prediction.status != PredictionStatus.pending) {
+      throw StateError('Prediccion ya resuelta');
+    }
+    final credit = switch (result) {
+      PredictionStatus.won => prediction.potentialReturn,
+      PredictionStatus.cancelled => prediction.stake,
+      PredictionStatus.lost => 0,
+      PredictionStatus.pending => 0,
+    };
+    final updatedHistory = [...history];
+    updatedHistory[index] = prediction.withStatus(result);
+    return VirtualWallet(balance: balance + credit, history: updatedHistory);
+  }
+
   Map<String, dynamic> toJson() => {
     'balance': balance,
     'history': history.map((p) => p.toJson()).toList(),

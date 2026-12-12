@@ -18,6 +18,24 @@ class WalletController extends AsyncNotifier<VirtualWallet> {
     return ref.watch(walletRepositoryProvider).load();
   }
 
+  Future<void> settle(String predictionId, PredictionStatus result) async {
+    if (_busy) {
+      throw StateError('Operacion en curso');
+    }
+    final current = state.asData?.value;
+    if (current == null) {
+      throw StateError('Billetera no disponible');
+    }
+    _busy = true;
+    try {
+      final updated = current.settle(predictionId, result);
+      await ref.read(walletRepositoryProvider).save(updated);
+      state = AsyncData(updated);
+    } finally {
+      _busy = false;
+    }
+  }
+
   Future<void> register(Prediction prediction) async {
     if (_busy) {
       throw StateError('Operacion en curso');
