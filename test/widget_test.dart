@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fanaticos360/main.dart';
@@ -7,12 +8,16 @@ import 'package:fanaticos360/features/football/presentation/widgets/statistic_ro
 import 'package:fanaticos360/features/football/presentation/widgets/football_pitch.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
   testWidgets('Football matches, filters and details work', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: Fanaticos360App()));
 
     await tester.pumpAndSettle();
 
     expect(find.text('Competiciones'), findsOneWidget);
+    await tester.pumpAndSettle();
     expect(find.text('1.000.000'), findsOneWidget);
 
     await tester.tap(find.text('Premier League'));
