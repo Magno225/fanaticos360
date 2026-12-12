@@ -42,7 +42,7 @@ export function createWorker(fetcher: typeof fetch = fetch) {
         return jsonResponse({ error: "Football service unavailable" }, 503);
       }
       try {
-        const service = new FootballService(env, fetcher, typeof caches !== "undefined" ? caches.default : undefined);
+        const service = new FootballService(env, fetcher, typeof caches !== "undefined" ? await caches.open("football-v1").catch(() => undefined) : undefined);
         const data = await service.get(endpoint, url.searchParams);
         return jsonResponse(data);
       } catch (error) {
@@ -64,4 +64,3 @@ export function createWorker(fetcher: typeof fetch = fetch) {
   };
 }
 export default createWorker();
-
