@@ -1,3 +1,7 @@
+import '../../../../core/config/app_config.dart';
+import 'football_api_provider.dart';
+import '../../data/api_lineup_repository.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/mock_lineup_repository.dart';
@@ -8,6 +12,9 @@ import '../../domain/team_lineup.dart';
 import 'events_providers.dart';
 
 final lineupRepositoryProvider = Provider<LineupRepository>((ref) {
+  if (AppConfig.realDataEnabled) {
+    return ApiLineupRepository(ref.watch(footballApiProvider));
+  }
   final eventsRepository = ref.watch(eventsRepositoryProvider);
   return MockLineupRepository(eventsRepository);
 });

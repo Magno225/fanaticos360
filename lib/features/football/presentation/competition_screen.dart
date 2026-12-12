@@ -1,3 +1,5 @@
+import '../../../core/config/app_config.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,7 +33,9 @@ class _CompetitionScreenState extends ConsumerState<CompetitionScreen> {
             const Padding(
               padding: EdgeInsets.all(12),
               child: Text(
-                'Datos simulados - Demostracion',
+                AppConfig.realDataEnabled
+                    ? 'Datos reales - Pueden estar almacenados'
+                    : 'Datos simulados - Demostracion',
                 style: TextStyle(color: Colors.amber),
               ),
             ),

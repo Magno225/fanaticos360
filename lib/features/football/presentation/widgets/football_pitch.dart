@@ -56,7 +56,7 @@ class FootballPitch extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Jugador ${player.number}',
+                  lineup.isSimulated ? 'Jugador ${player.number}' : player.name,
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.white, fontSize: 10),
                 ),
