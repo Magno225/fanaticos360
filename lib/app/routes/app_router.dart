@@ -1,3 +1,7 @@
+import '../../features/predictions/presentation/markets_screen.dart';
+import '../../features/predictions/presentation/prediction_builder_screen.dart';
+import '../../features/predictions/presentation/predictions_screen.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
@@ -13,6 +17,27 @@ class AppRouter {
   static final GoRouter router = GoRouter(
     initialLocation: '/',
     routes: [
+      GoRoute(
+        path: '/prediction-builder',
+        builder: (context, state) => const PredictionBuilderScreen(),
+      ),
+      GoRoute(
+        path: '/markets',
+        builder: (context, state) {
+          final match = state.extra;
+          if (match is! FootballMatch) {
+            return const Scaffold(
+              body: Center(child: Text('Partido no disponible')),
+            );
+          }
+          return MarketsScreen(match: match);
+        },
+      ),
+      GoRoute(
+        path: '/predictions',
+        name: 'predictions',
+        builder: (context, state) => const PredictionsScreen(),
+      ),
       GoRoute(
         path: '/',
         name: 'home',

@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -42,6 +43,15 @@ class MatchDetailScreen extends ConsumerWidget {
                       ),
                     const SizedBox(height: 12),
                     MatchCard(match: match),
+                    if (match.status == MatchStatus.scheduled)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: FilledButton(
+                          onPressed: () =>
+                              context.push('/markets', extra: match),
+                          child: const Text('Crear prediccion'),
+                        ),
+                      ),
                   ],
                 ),
               ),
