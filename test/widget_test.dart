@@ -1,3 +1,11 @@
+import 'package:fanaticos360/features/football/data/mock_match_repository.dart';
+import 'package:fanaticos360/features/football/data/mock_events_repository.dart';
+import 'package:fanaticos360/features/football/data/mock_statistics_repository.dart';
+import 'package:fanaticos360/features/football/presentation/providers/match_providers.dart';
+import 'package:fanaticos360/features/football/presentation/providers/events_providers.dart';
+import 'package:fanaticos360/features/football/presentation/providers/statistics_providers.dart';
+import 'package:fanaticos360/features/football/presentation/providers/simulation_providers.dart';
+import 'package:fanaticos360/features/predictions/presentation/providers/settlement_service_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,7 +20,22 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
   testWidgets('Football matches, filters and details work', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: Fanaticos360App()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          matchRepositoryProvider.overrideWithValue(MockMatchRepository()),
+          eventsRepositoryProvider.overrideWithValue(MockEventsRepository()),
+          statisticsRepositoryProvider.overrideWithValue(
+            MockStatisticsRepository(),
+          ),
+          simulationClockProvider.overrideWith(
+            (ref) => Stream.value(DateTime(2026, 12, 13)),
+          ),
+          settlementServiceProvider.overrideWith((ref) {}),
+        ],
+        child: const Fanaticos360App(),
+      ),
+    );
 
     await tester.pumpAndSettle();
 
@@ -20,6 +43,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1.000.000'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Premier League'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Premier League'));
     await tester.pumpAndSettle();
 
@@ -83,6 +108,6 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    expect(find.text('Competiciones'), findsOneWidget);
+    expect(find.text('Inicio'), findsOneWidget);
   });
 }

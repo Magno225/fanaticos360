@@ -11,7 +11,11 @@ class FootballApi {
       baseUrl: AppConfig.backendUrl,
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 15),
-      headers: {'Accept': 'application/json'},
+      headers: {
+        'Accept': 'application/json',
+        if (AppConfig.demoAccessToken.isNotEmpty)
+          'Authorization': 'Bearer ${AppConfig.demoAccessToken}',
+      },
     ),
   );
   bool lastResponseFromCache = false;

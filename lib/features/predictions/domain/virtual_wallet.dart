@@ -2,12 +2,28 @@ import 'prediction.dart';
 
 class VirtualWallet {
   static const int initialBalance = 1000000;
+  static const int minRecharge = 1000;
+  static const int maxRecharge = 1000000;
+  static const int maxRechargeBalance = 100000000;
+
   final int balance;
   final List<Prediction> history;
   VirtualWallet({
     this.balance = initialBalance,
     List<Prediction> history = const [],
   }) : history = List.unmodifiable(history);
+  VirtualWallet recharge(int amount) {
+    if (amount < minRecharge || amount > maxRecharge) {
+      throw ArgumentError('Cantidad fuera de los limites');
+    }
+
+    if (balance + amount > maxRechargeBalance) {
+      throw StateError('Limite de recarga alcanzado');
+    }
+
+    return VirtualWallet(balance: balance + amount, history: history);
+  }
+
   VirtualWallet register(Prediction prediction) {
     if (prediction.stake > balance) {
       throw StateError('Saldo virtual insuficiente');
@@ -38,9 +54,9 @@ class VirtualWallet {
     }
     final credit = switch (result) {
       PredictionStatus.won => prediction.potentialReturn,
-      PredictionStatus.cancelled => prediction.stake,
       PredictionStatus.lost => 0,
-      PredictionStatus.pending => 0,
+      PredictionStatus.cancelled => prediction.stake,
+      PredictionStatus.pending => throw StateError('Resultado no valido'),
     };
     final updatedHistory = [...history];
     updatedHistory[index] = prediction.withStatus(result);

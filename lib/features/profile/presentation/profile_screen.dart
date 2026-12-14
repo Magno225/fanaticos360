@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/config/app_config.dart';
 import '../../predictions/domain/prediction.dart';
+import '../../predictions/domain/virtual_wallet.dart';
 import '../../predictions/presentation/providers/wallet_provider.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -67,15 +68,82 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
-  Future<void> _settle(String id, PredictionStatus result) async {
-    if (_busy || AppConfig.realDataEnabled) return;
+  Future<void> _recharge() async {
+    if (_busy) return;
+
+    final formKey = GlobalKey<FormState>();
+    String draft = '';
+
+    final amount = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Anadir creditos virtuales'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Creditos ficticios sin valor monetario. '
+                'No se requiere ningun pago.',
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Cantidad',
+                  helperText: 'Entre 1.000 y 1.000.000',
+                ),
+                onChanged: (value) => draft = value,
+                validator: (value) {
+                  final number = int.tryParse(value?.trim() ?? '');
+
+                  if (number == null ||
+                      number < VirtualWallet.minRecharge ||
+                      number > VirtualWallet.maxRecharge) {
+                    return 'Introduce una cantidad valida';
+                  }
+
+                  return null;
+                },
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState?.validate() == true) {
+                Navigator.pop(dialogContext, int.parse(draft.trim()));
+              }
+            },
+            child: const Text('Confirmar'),
+          ),
+        ],
+      ),
+    );
+
+    if (amount == null || !mounted || _busy) return;
+
     setState(() => _busy = true);
+
     try {
-      await ref.read(walletProvider.notifier).settle(id, result);
+      await ref.read(walletProvider.notifier).recharge(amount);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Creditos virtuales anadidos')),
+      );
     } catch (_) {
       if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No se pudo resolver la prediccion')),
+        const SnackBar(content: Text('No se pudo realizar la recarga')),
       );
     } finally {
       if (mounted) {
@@ -155,6 +223,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 child: const Text('Editar nombre'),
               ),
               _metric('Creditos virtuales', format.format(data.balance)),
+              if (!AppConfig.realDataEnabled)
+                FilledButton.icon(
+                  onPressed: _busy ? null : _recharge,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Anadir creditos'),
+                ),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -179,85 +253,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   Expanded(child: _metric('Canceladas', '$cancelled')),
                 ],
               ),
-              if (!AppConfig.realDataEnabled) ...[
-                const SizedBox(height: 24),
-                const Text(
-                  'Panel de demostracion',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
+              const SizedBox(height: 24),
+              const Card(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
                   child: Text(
-                    'Resultados manuales de prueba. '
-                    'No representan resultados deportivos reales.',
+                    'Las predicciones se resuelven automaticamente '
+                    'cuando finalizan los encuentros simulados.',
                   ),
                 ),
-                if (pending.isEmpty)
-                  const Text('No hay predicciones pendientes'),
-                for (final prediction in pending)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            prediction.isCombined
-                                ? 'Prediccion combinada'
-                                : 'Prediccion simple',
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          for (final selection in prediction.selections)
-                            Text(
-                              '${selection.matchName}: '
-                              '${selection.selection}',
-                            ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Creditos: '
-                            '${format.format(prediction.stake)}',
-                          ),
-                          Text(
-                            'Retorno: '
-                            '${format.format(prediction.potentialReturn)}',
-                          ),
-                          Wrap(
-                            spacing: 8,
-                            children: [
-                              TextButton(
-                                onPressed: _busy
-                                    ? null
-                                    : () => _settle(
-                                        prediction.id,
-                                        PredictionStatus.won,
-                                      ),
-                                child: const Text('Acertada'),
-                              ),
-                              TextButton(
-                                onPressed: _busy
-                                    ? null
-                                    : () => _settle(
-                                        prediction.id,
-                                        PredictionStatus.lost,
-                                      ),
-                                child: const Text('Fallida'),
-                              ),
-                              TextButton(
-                                onPressed: _busy
-                                    ? null
-                                    : () => _settle(
-                                        prediction.id,
-                                        PredictionStatus.cancelled,
-                                      ),
-                                child: const Text('Cancelar'),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
+              ),
             ],
           );
         },

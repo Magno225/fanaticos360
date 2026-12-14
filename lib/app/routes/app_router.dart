@@ -1,3 +1,4 @@
+import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/predictions/presentation/markets_screen.dart';
 import '../../features/predictions/presentation/prediction_builder_screen.dart';
 import '../../features/predictions/presentation/predictions_screen.dart';
@@ -17,6 +18,11 @@ class AppRouter {
   static final GoRouter router = GoRouter(
     initialLocation: '/',
     routes: [
+      GoRoute(
+        path: '/profile',
+        name: 'profile',
+        builder: (context, state) => const ProfileScreen(),
+      ),
       GoRoute(
         path: '/prediction-builder',
         builder: (context, state) => const PredictionBuilderScreen(),
